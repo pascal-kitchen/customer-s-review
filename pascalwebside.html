@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pascal Kitchen — Reviews</title>
+<style>
+body {
+  font-family: system-ui, sans-serif;
+  background: #fff;
+  margin: 0; padding: 0;
+  color: #222;
+background-image: url('kitchen renovatioms.jpg');
+      background-size: cover;    /
+      background-repeat: no-repeat; 
+      background-position: center;
+}
+header {
+  text-align: center;
+  background: linear-gradient(90deg, #f7f0ee, #fff);
+  padding: 20px;
+  border-bottom: 1px solid #ddd;
+}
+main { max-width: 800px; margin: 20px auto; padding: 0 16px; }
+h1, h2 { color: #a94442; }
+label { display: block; margin-top: 10px; }
+input[type="text"], select, textarea {
+  width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;
+}
+
+button {
+  background: #a94442; color: white; border: none;
+  padding: 10px 14px; border-radius: 4px; cursor: pointer; margin-top: 10px;
+}
+button:hover { background: #922d2d; }
+.review {
+  border: 1px solid #eee; border-radius: 8px; padding: 12px;
+  margin-top: 12px; background: #fafafa;
+}
+.review img {
+  max-width: 100%; border-radius: 6px; margin-top: 8px;
+}
+footer { text-align: center; margin: 30px 0; font-size: 0.9em; color: #777; }
+.muted { color: #666; font-size: 0.9em; }
+#adminToggle { float: right; font-size: 0.85em; cursor: pointer; color: #666; }
+.delete-btn {
+  float: right; font-size: 0.85em; color: red; cursor: pointer; border: none; background: none;
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pascal Kitchen</h1>
+  <p>We love hearing from our customers — leave a review!</p>
+  <span id="adminToggle">🔒 Enter moderation mode</span>
+  <img src="logo.jpg"alt="logo" width="1000>
+  
+</header>
+
+<main>
+  <section id="formSection">
+    <h2>Write a Review</h2>
+    <form id="reviewForm">
+      <label>Name: <input type="text" id="name" required></label>
+      <label>Rating:
+        <select id="rating" required>
+          <option value="">Select</option>
+          <option value="5">5 — Excellent</option>
+          <option value="4">4 — Very good</option>
+          <option value="3">3 — Good</option>
+          <option value="2">2 — Fair</option>
+          <option value="1">1 — Poor</option>
+        </select>
+      </label>
+        <h3>Project Satisfaction Survey</h3>
+      <label>Was the project completed within the agreed timeline?
+        <select id="qTimeline" required>
+          <option value="">Select</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+          <option value="N/A">N/A</option>
+</select>
+</label>
+          <label>Do you find the kitchen functional for your daily needs?
+        <select id="qFunctional" required>
+          <option value="">Select</option>
+          <option value="Very Functional">Very Functional</option>
+          <option value="Functional">Functional</option>
+          <option value="Acceptable">Acceptable</option>
+          <option value="Not Functional">Not Functional</option>
+        </select>
+      </label><label>Are all appliances and fixtures working properly?
+        <select id="qAppliances" required>
+          <option value="">Select</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+          <option value="N/A">N/A</option>
+        </select>
+      </label>
+      <label>Would you recommend Pascal Kitchen to others?
+        <select id="qRecommend" required>
+          <option value="">Select</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </label>
+      <label>Would you consider us for future renovations or projects?
+        <select id="qFuture" required>
+          <option value="">Select</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </label>
+      <label>Is there anything you think we could improve? <textarea id="qImprove" rows="2"></textarea></label>
+      <label>Are all appliances and fixtures working properly?
+        <select id="qAppliances" required>
+        
+
+      <label>Review: <textarea id="message" rows="4" required></textarea></label>
+      <label>Image (optional): <input type="file" id="imageInput" accept="image/*"></label>
+      <button type="submit">Submit Review</button>
+    </form>
+    <p id="formMsg" class="muted"></p>
+  </section>
+
+  <section>
+    <h2>Customer Reviews</h2>
+    <div id="reviews"></div>
+  </section>
+</main>
+
+<footer>&copy; Pascal Kitchen</footer>
+
+<script>
+let moderationMode = false;
+
+// Load stored reviews from localStorage
+function loadReviews() {
+  return JSON.parse(localStorage.getItem('reviews') || '[]');
+}
+
+// Save reviews to localStorage
+function saveReviews(reviews) {
+  localStorage.setItem('reviews', JSON.stringify(reviews));
+}
+
+// Escape HTML
+function escapeHtml(s) {
+  return String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
+// Render all reviews
+function renderReviews() {
+  const container = document.getElementById('reviews');
+  const reviews = loadReviews();
+  if (reviews.length === 0) {
+    container.innerHTML = '<p>No reviews yet — be the first!</p>';
+    return;
+  }
+  container.innerHTML = reviews.map((r, i) => `
+    <div class="review" data-idx="${i}">
+      ${moderationMode ? <button class="delete-btn" onclick="deleteReview(${i})">Delete ✖</button> : ''}
+      <strong>${escapeHtml(r.name)}</strong> — <span>${r.rating}/5</span>
+      <p>${escapeHtml(r.message)}</p>
+      ${r.image ? <img src="${r.image}" alt="Review image"> : ''}
+      <div class="muted">${new Date(r.date).toLocaleString()}</div>
+    </div>
+  `).join('');
+}
+
+// Submit review handler
+document.getElementById('reviewForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = document.getElementById('name').value.trim();
+  const rating = document.getElementById('rating').value;
+  const message = document.getElementById('message').value.trim();
+  const imgFile = document.getElementById('imageInput').files[0];
+  const qTimeline = document.getElementById('qTimeline').value;
+  const qFunctional = document.getElementById('qFunctional').value;
+  const qAppliances = document.getElementById('qAppliances').value;
+  const qRecommend = document.getElementById('qRecommend').value;
+  const qFuture = document.getElementById('qFuture').value;
+  const qImprove = document.getElementById('qImprove').value.trim();
+  if (!name || !rating || !message) {
+    document.getElementById('formMsg').textContent = 'Please fill out all required fields.';
+    return;
+  }
+
+  let imgBase64 = '';
+  if (imgFile) {
+    imgBase64 = await toBase64(imgFile);
+}
+  const newReview={ name
+     rating
+    message,
+    image:imgBase64,
+   date:new Date().tiISOString(),
+
+<label>Are all appliances and fixtures working properly?
+        <select id="qAppliances" required>
+          <option value="">Select</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+          <option value="N/A">N/A</option>
+        </select>
+      </label>
+      <label>Would you recommend Pascal Kitchen to others?
+        <select id="qRecommend" required>
+          <option value="">Select</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </label>
+      <label>Would you consider us for future renovations or projects?
+        <select id="qFuture" required>
+          <option value="">Select</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </label>
+      <label>Is there anything you think we could improve? <textarea id="qImprove" rows="2"></textarea></label>
+
+
+
+
+
+
+ 
+  const newReview = { name, rating, message, image: imgBase64, date: new Date().toISOString() };
+  const reviews = loadReviews();
+  reviews.unshift(newReview);
+  saveReviews(reviews);
+  renderReviews();
+
+  document.getElementById('formMsg').textContent = 'Thank you! Your review was submitted.';
+  document.getElementById('reviewForm').reset();
+
+  mockSendEmail(name, message, rating);
+});
+
+// Convert image to Base64
+function toBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// Mock email notification
+function mockSendEmail(name, message, rating) {
+  console.log(📧 Mock email: "New review by ${name} (${rating}/5): ${message}");
+  alert(Mock email sent to Pascal Kitchen owner about ${name}'s review!);
+}
+
+// Delete a review (moderation)
+function deleteReview(index) {
+  if (!confirm('Delete this review?')) return;
+  const reviews = loadReviews();
+  reviews.splice(index, 1);
+  saveReviews(reviews);
+  renderReviews();
+}
+
+// Toggle moderation mode
+document.getElementById('adminToggle').addEventListener('click', () => {
+  moderationMode = !moderationMode;
+  document.getElementById('adminToggle').textContent =
+    moderationMode ? '✅ Moderation mode ON (click to exit)' : '🔒 Enter moderation mode';
+  renderReviews();
+});
+
+renderReviews();
+</script>
+</body>
+</html>
